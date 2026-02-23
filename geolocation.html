@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Location Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.css">
+</head>
+<body class="bg-slate-50 min-h-screen flex items-center justify-center p-4">
+
+    <div class="max-w-4xl w-full bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-100">
+        <div class="p-8">
+            <div class="flex items-center justify-between mb-8">
+                <div>
+                    <h1 class="text-3xl font-bold text-slate-800 tracking-tight">Location Tracker</h1>
+                    <p class="text-slate-500 mt-1">Real-time GPS Monitoring</p>
+                </div>
+                <button onclick="find()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-xl font-semibold transition-all transform hover:scale-105 active:scale-95 shadow-lg flex items-center gap-2">
+                    <i class="ri-navigation-fill"></i></i> Start Tracking
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                <div class="bg-indigo-50 p-6 rounded-2xl border border-indigo-100">
+                    <p class="text-indigo-600 font-medium text-sm uppercase tracking-wider mb-2">Latitude</p>
+                    <p id="latitude" class="text-2xl font-mono font-bold text-slate-700">--.------</p>
+                </div>
+                <div class="bg-emerald-50 p-6 rounded-2xl border border-emerald-100">
+                    <p class="text-emerald-600 font-medium text-sm uppercase tracking-wider mb-2">Longitude</p>
+                    <p id="longitude" class="text-2xl font-mono font-bold text-slate-700">--.------</p>
+                </div>
+            </div>
+
+            <div class="relative rounded-2xl overflow-hidden shadow-inner border border-slate-200 bg-slate-100">
+                <iframe 
+                    id="map" 
+                    width="100%" 
+                    height="450" 
+                    frameborder="0" 
+                    style="border:0;" 
+                    allowfullscreen="" 
+                    class="grayscale-[20%] contrast-125"
+                ></iframe>
+                <div id="map-placeholder" class="absolute inset-0 flex items-center justify-center bg-slate-200 text-slate-400">
+                    <p>Click "Start Tracking" to load map</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+   
+</body> <script>
+	
+        function find() {
+            const latElement = document.getElementById('latitude');
+            const lonElement = document.getElementById('longitude'); // Fixed spelling from "longtitude"
+            const mapFrame = document.getElementById('map');
+            const placeholder = document.getElementById('map-placeholder');
+
+            function getLocation() {
+                if (navigator.geolocation) {
+                    navigator.geolocation.watchPosition(showPosition, handleError, {
+                        enableHighAccuracy: true
+                    });
+                } else {
+                    alert("Geolocation is not supported by your browser");
+                }
+            }
+
+            function showPosition(position) {
+                const lat = position.coords.latitude;
+                const lon = position.coords.longitude;
+
+                // Update UI
+                latElement.innerHTML = lat;
+                lonElement.innerHTML = lon;
+                
+                // Hide placeholder
+                placeholder.classList.add('hidden');
+
+                // Map URL (Using Standard Google Maps Embed)
+                const mapurl = `https://maps.google.com/maps?q=${lat},${lon}&z=15&output=embed`;
+                mapFrame.src = mapurl;
+            }
+
+            function handleError(error) {
+                console.warn(`ERROR(${error.code}): ${error.message}`);
+                alert("Please enable location permissions.");
+            }
+
+            getLocation();
+        }
+    </script>
+</html>
